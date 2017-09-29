@@ -9,8 +9,11 @@ It uses the language `solidity` ([solidity](<https://github.com/ethereum/solidit
 ## Contents
 
   * [Background](https://github.com/dashsdot/ethereum-guide/wiki/Background)
-  * [Setting up and operating `geth`](https://github.com/dashsdot/ethereum-guide/wiki/Setup)
-  * [Developing apps](https://github.com/dashsdot/ethereum-guide/wiki/Develop)
+  * [Setup](https://github.com/dashsdot/ethereum-guide/wiki/Setup) - Install and operate ```geth```
+  * [Develop](https://github.com/dashsdot/ethereum-guide/wiki/Develop) - The first ```solidity``` program
+
+
+```updated 09/2017```  ```geth 1.7.0-unstable```   ```solidity 0.4.18-develop```
 
 ## References
 
