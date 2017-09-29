@@ -64,7 +64,7 @@ Install solc - <http://solidity.readthedocs.io/en/develop/installing-solidity.ht
   DBG contract transaction sent hash:0x8f01a8a78229ea50a8bc0437a878a6dcf20658ac2ff2f6c5b169d2701317e4ad
   ```  
   
-  This makes a 'content create' transaction which will need to be mined:
+  This makes a 'create contract' transaction which will need to be mined:
   
   ```js
   > miner.start(1); admin.sleepBlocks(1); miner.stop()
