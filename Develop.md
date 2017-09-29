@@ -70,20 +70,33 @@ Install solc - <http://solidity.readthedocs.io/en/develop/installing-solidity.ht
   DBG contract mined address:0x038abb0656e213163e76ad4af3faaad90c6fbea5
   ```
   
-  The contract is now deployed in the chain. Write down the contract address - it will be used for the lifetime of the contract.
+  The contract is now deployed in the chain. **Write down the contract address** - it will be used for the lifetime of the contract.
+  Note the contract address is built deterministically based on the creator and nonce:
+  > sha3(rlp.encode([normalize_address(sender), nonce]))[12:]
 
   Notes:
   
     * the `dbg` callback function is defined in this doc (it is the one printing the "DBG" messages)
     * specify gas amount larger than the estimate
+    * when running a new instance of the console you can recreate the JavaScript object:
+
+      ```js
+      my_new_instance=test_store_mini_contract.at("0x038abb0656e213163e76ad4af3faaad90c6fbea5")
+      ```
 
 5. Invoke contract methods
+
+  There are several ways to invoke contract methods:
+  
+  a. Simply call using the JavaScript console
+
+  The JavaScript console will execute the proper transaction underneath and return the transaction hash.  THe transaction will have to be mined in order to take effect on the chain.
 
   ```js
   > test_store_mini_instance.set(300)
   "0xc1be2f7b3e9f6a87d363528264a1343d469a9dc24c5ed8de620c7753ab914baf"
   ```
-  This makes a transaction containing the method call which needs to be mined:
+  Mine the transaction:
   
   ```js
   > miner.start(1); admin.sleepBlocks(1); miner.stop()
@@ -94,9 +107,77 @@ Install solc - <http://solidity.readthedocs.io/en/develop/installing-solidity.ht
   ```js
   > test_store_mini_instance.get()
   ```
+  
+  Note that the invokation of the _set_ method creates the following RPC API call:
+  
+  > {
+  > "method":"eth_sendTransaction",  
+  > "params":[{"data":"0x60fe47b1000000000000000000000000000000000000000000000000000000000000012c",
+  > "from":"0xfeee7a4b7ee387b60aa4ffb383689656d1979188",
+  > "to":"0x7631c363306420d2fa698441b1f44019012c8c2d"}]  
+  > }
 
-**Debug callback**
+  Note an equivalent way of invoking the same method:
+
+  ```js
+  > test_store_mini_instance.set.sendTransaction(300, {from: eth.accounts[0]})
+  ```
+
+  b. Use the 'call' method
+
+  The contract method is run in the local EVM but never translated into a transaction.
+  
+  ```js
+  > var result = eth.call({"to":"0x7631c363306420d2fa698441b1f44019012c8c2d",
+    "data":"0x60fe47b1000000000000000000000000000000000000000000000000000000000000012c"})
+  > result
+  0x // There was no return value
+  ```
+  
+6. Trace the activity of the contract
+
+Contract creation and contract method invocations are _transactions_ and they will be found in chain blocks.
+
+Example _transaction_ and _transaction receipt_ for the invocation of the method _set_ above:
+
+```js
+> eth.getTransaction("0x38db5106c2d712ebb954fbeb7a9ff67279af13097b8a7a0e64b39fdd8a56cb43")
+{
+  blockHash: "0xbdc38f7388c1e46778b57b997bfa6fe948069d8bb133f352f013af7d11853c1d",
+  blockNumber: 993,
+  from: "0xfeee7a4b7ee387b60aa4ffb383689656d1979188",
+  gas: 90000,
+  gasPrice: 18000000000,
+  hash: "0x38db5106c2d712ebb954fbeb7a9ff67279af13097b8a7a0e64b39fdd8a56cb43",
+  input: "0x60fe47b1000000000000000000000000000000000000000000000000000000000000000b",
+  nonce: 37,
+  r: "0xd4fd7c588739f62ef426113379e70afdf6293fec3439ca7f13511040cab2d49d",
+  s: "0x77c44f2be07f9d302c7f72c81570e2380638fccd7f01c2a215972d7a09bdb7cc",
+  to: "0x7631c363306420d2fa698441b1f44019012c8c2d",
+  transactionIndex: 0,
+  v: "0x1d25dd",
+  value: 0
+}
+> eth.getTransactionReceipt("0x38db5106c2d712ebb954fbeb7a9ff67279af13097b8a7a0e64b39fdd8a56cb43")
+{
+  blockHash: "0xbdc38f7388c1e46778b57b997bfa6fe948069d8bb133f352f013af7d11853c1d",
+  blockNumber: 993,
+  contractAddress: null,
+  cumulativeGasUsed: 26621,
+  from: "0xfeee7a4b7ee387b60aa4ffb383689656d1979188",
+  gasUsed: 26621,
+  logs: [],
+  logsBloom: "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  root: "0x7caf7c4155b68ad0e65ca37b3e81426155ad8194e08ea35f5478b5566de284eb",
+  to: "0x7631c363306420d2fa698441b1f44019012c8c2d",
+  transactionHash: "0x38db5106c2d712ebb954fbeb7a9ff67279af13097b8a7a0e64b39fdd8a56cb43",
+  transactionIndex: 0
+}
 ```
+
+**Debug callback function**
+
+```js
 function dbg(err_, contract_) {
   if (!err_) {
     if (!contract_.address) {
@@ -112,6 +193,7 @@ function dbg(err_, contract_) {
 
 ## Troubleshooting
 
+### Transactions get stuck
 Transactions get stuck if 'out of gas' (and subsequent transactions have a higher nonce and will
 not be executed until the first one clears).
 
@@ -131,13 +213,21 @@ Also
   - if 'pending' is stuck - must resubmit as above
   - if 'queued' is stuck - check for discontinuity in the nonce (must sennd transactions to reach the nonce in queued in order for it to be scheduled as 'pending' then executed)
 
+### Invoking contract methods fails: 'invalid address'
 
-Invoking contract methods - 'invalid address'
+THe JavaScript API needs the ```eth.defaultAccount``` variable set to the sender address:
 
 ```js
 > eth.defaultAccount=eth.coinbase
 > personal.unlockAccount(eth.defaultAccount, "test")
 ```
+
+### Transaction fails: log shows "invalid opcode"
+
+> DEBUG[09-29|00:35:57] VM returned with error                   err="invalid opcode 0xfd"
+
+Most likely the ABI and the binary data used to create the contract didn't match, or language features are not supported (if you compile a higher version of the language that the node runs).
+
 
 ## Debugging and test driven development `dapple`
 
