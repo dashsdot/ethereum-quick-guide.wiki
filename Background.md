@@ -67,4 +67,6 @@ The main functions of the `geth' node:
     * long-term storage - a key/value store (32B keys, 32B values)
   * return: a byte array of data
 
-**TODO**  - events, logs and returned data
+**To be covered in the future**
+
+  * events, logs and returned data
