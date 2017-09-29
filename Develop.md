@@ -228,7 +228,7 @@ THe JavaScript API needs the ```eth.defaultAccount``` variable set to the sender
 
 > DEBUG[09-29|00:35:57] VM returned with error                   err="invalid opcode 0xfd"
 
-Most likely the ABI and the binary data used to create the contract didn't match, or language features are not supported (if you compile a higher version of the language that the node runs).
+Most likely the ABI and the binary data used to create the contract didn't match, or language features are not supported (if you compile a higher version of the language than the node runs).
 
 
 ## Debugging and test driven development `dapple`
