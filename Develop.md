@@ -2,7 +2,9 @@
 
 ## Basics
 
-TODO
+Ethereum programs are called _smart contracts_.  They compile into the Ethereum Virtual Machine (EVM) byte code and they are burned into the blockchain.  They can use memory and stack for operation and account storage as well as the chain itself as persistent storage.  They are accessed by executing _transactions_ with the chain.  _Transactions_ must be initiated by an account owner.  Once a _transaction_ is initiated and the contract code runs, contracts (i.e. programs) can interact with each other using _messages_.
+
+There are various programming languages that compile into the EVM byte code.  We will use [```solidity```](https://github.com/ethereum/solidity).
 
 ## Solidity - compile, deploy and run
 
