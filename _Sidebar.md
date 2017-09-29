@@ -3,4 +3,4 @@
 `geth`  
 [Background](https://github.com/dashsdot/ethereum-guide/wiki/Background)  
 [Setup](https://github.com/dashsdot/ethereum-guide/wiki/Setup)  
-[Develop apps](https://github.com/dashsdot/ethereum-guide/wiki/Develop)  
+[Develop](https://github.com/dashsdot/ethereum-guide/wiki/Develop)  
