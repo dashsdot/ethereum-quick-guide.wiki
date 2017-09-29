@@ -10,7 +10,7 @@ Install solc - <http://solidity.readthedocs.io/en/develop/installing-solidity.ht
 
 ### Step by step sample
 
-1. Compile `test_store_mini.sol`
+1. Compile [`test_store_mini.sol`](../../../ethereum-guide/blob/master/samples/test_store_mini.sol)
 
   ```
   solc --abi --bin test_store_mini.sol
