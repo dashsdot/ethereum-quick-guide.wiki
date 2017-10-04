@@ -287,6 +287,67 @@
   Transactions can fail for several reasons - for example the gas limit specified was insufficient, funds were insufficient, contract execution had an exception.  A transaction can be modified by keeping the same _nonce_ (the sequence number), modifying the failed parameters and increasing the gas limit compared to the prior version of the transaction (this is a rule that miners apply - if the gas of a new transaction with the same _nonce_ is higher, take it and ignore the previous one).
 
 
-## Add `geth` nodes to the private network
+## Add more `geth` nodes to the private network
 
-TODO
+For the purpose of creating a private dev network we are taking the following approach:
+
+* We disable the gossipping p2p protocol that geth uses to find other nodes on the network (by using ```geth``` option --nodiscover).  Instead, we add peers manually.
+* We are not using boot nodes (see `geth` option _--bootnode_) but instead manually _init_ each new node and add it to the network manually.
+
+1. On the existing (first) node, run:
+
+    ```js
+    admin.nodeInfo
+    ```
+Note the _enode_ field - it is the URL that other nodes can use to reach this node:
+
+```js
+ enode: "enode://883bc715a0bc4387b0a2cae9b8adbf41634d774aee4668f0ad0327de55a64f0f7f26f4f4d807e023b855eac047580ac3641641e738d05283e76f5e6d3f51ca2a@[::]:30303?discport=0",
+```
+
+However the local IP address is not available in the URL - instead it shows the IPv6 localhost "[::]".
+
+Replace the IPv6 address with the IP address that you want the other nodes to connect to this first node, for example:
+
+> "enode://883bc715a0bc4387b0a2cae9b8adbf41634d774aee4668f0ad0327de55a64f0f7f26f4f4d807e023b855eac047580ac3641641e738d05283e76f5e6d3f51ca2a@10.10.10.1:30303?discport=0",
+
+
+2. On the second node - init with the same genesis file as the original node (it is essential to use the same genesis.json file because the block 0 hash is dependent on it and the node will not join a network with a different block 0 hash)
+
+  * Choose a name for this node - in my example `acme-dev-01-02` (second node in dev network 01).
+  * Create a corresponding _datadir_ /data/var/acme-dev-01-02
+
+    ```
+    ./build/bin/geth --datadir="/data/var/acme-dev-01-02" --verbosity 6
+      init ./genesis.json
+    ```
+
+3. Start the second node
+
+Use the same network ID as the first node.
+
+
+    ```bash
+    ./build/bin/geth \
+      --datadir="/data/var/acme-dev-01-02" \
+      --networkid=3030101 \
+      --identity="acme-dev-01-02" \
+      --verbosity 6 --nousb --ipcdisable  --nodiscover --maxpeers=4 \
+      console 2>> /data/var/acme-dev-01-02/geth.log
+    ```
+
+4. Verify
+
+  On both nodes, run the following to make sure both nodes see each other:
+
+  ```js
+  admin.peers
+  net.peerCount
+  ```
+
+  Once the nodes sync up, also check:
+
+  ```js
+  eth.blockNumber
+  eth.getBlock("latest")
+  ```
